@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Финансовый рентген — экспресс-анализ ОСВ</title>
+<style>
+
+:root{
+  --ink:#2a2f33;
+  --muted:#6d685d;
+  --paper:#f7f4ee;
+  --white:#fffdfa;
+  --sand:#e8decb;
+  --line:#e3d9c8;
+  --gold:#b18f20;
+  --gold-dark:#7e6518;
+  --teal:#1f6f78;
+  --teal-dark:#174f56;
+  --teal-bg:#e4f2f1;
+  --sky:#dfeef6;
+  --sky-dark:#2e6d95;
+  --burgundy:#8a3a49;
+  --burgundy-bg:#f5e8eb;
+  --red:#c24b46;
+  --rose:#fae8e4;
+  --green:#2f7d5b;
+  --green-bg:#e6f2ea;
+  --shadow:0 8px 24px rgba(54,43,20,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#f7f0e4 0%,#fbf8f2 100%);color:var(--ink);font:15px/1.48 Arial,Helvetica,sans-serif}
+.app{max-width:757px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 14px 42px rgba(74,54,20,.12)}
+.head{padding:26px 24px 22px;background:
+ radial-gradient(circle at top right, rgba(31,111,120,.14), transparent 34%),
+ radial-gradient(circle at left 18%, rgba(138,58,73,.11), transparent 28%),
+ linear-gradient(135deg,#f0e5d0 0%,#f9f6ef 56%,#edf7f8 100%);
+ border-top:7px solid var(--gold);
+ position:relative}
+.head:after{content:'';position:absolute;right:22px;top:16px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle, rgba(177,143,32,.18), rgba(177,143,32,0) 70%);pointer-events:none}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;color:var(--teal-dark)}
+h1{font-size:30px;line-height:1.08;letter-spacing:-.8px;margin:8px 0 10px;color:#2b2924}
+h2{font-size:21px;line-height:1.22;margin:6px 0 8px;letter-spacing:-.3px;color:#2f2a25}
+h3{font-size:16px;margin:0 0 10px}
+p{margin:0 0 12px}.muted,.note{color:var(--muted);font-size:12px;line-height:1.45}.head p{max-width:620px;margin-bottom:16px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;border:1px solid #d8d0c2;background:var(--white);color:var(--ink);border-radius:10px;padding:10px 14px;font-weight:700;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.02);transition:.18s ease}
+button:hover{border-color:var(--teal);transform:translateY(-1px);box-shadow:0 6px 16px rgba(31,111,120,.12)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button.primary{background:linear-gradient(135deg,var(--teal) 0%,#2f8a94 100%);color:#fff;border-color:var(--teal-dark)}
+button.primary:hover{border-color:var(--teal-dark);box-shadow:0 8px 18px rgba(31,111,120,.22)}
+button:disabled{opacity:.38;cursor:default;transform:none;box-shadow:none}
+.progress{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:12px;color:var(--muted)}
+.track{height:6px;border-radius:20px;flex:1;background:#e8dec8;overflow:hidden}
+.track span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#d3ab33);width:0;transition:width .2s}
+.demo{display:none;margin:12px 0 0;padding:11px 12px;background:#fff8e5;border:1px solid #ecd89d;border-left:4px solid var(--gold);font-size:12px;border-radius:10px}
+.demo.on{display:block}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:16px 20px 0}
+.tab{--step:var(--gold);min-width:0;min-height:114px;padding:11px 9px 10px;text-align:left;background:linear-gradient(180deg,#f8f5ef 0%,#f0ebe1 100%);display:flex;flex-direction:column;gap:5px;border:1px solid #e4dccb;border-top:4px solid var(--step);position:relative;border-radius:12px;box-shadow:0 4px 14px rgba(74,54,20,.04)}
+.tab:nth-child(1){--step:var(--gold)}
+.tab:nth-child(2){--step:var(--teal)}
+.tab:nth-child(3){--step:var(--green)}
+.tab:nth-child(4){--step:var(--sky-dark)}
+.tab:nth-child(5){--step:var(--burgundy)}
+.tab .num{font-size:11px;color:var(--step);font-weight:800}
+.tab .icon{width:24px;height:24px;stroke:var(--step);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab .name{font-size:12px;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
+.tab .acc{font-weight:400;font-size:10px;color:var(--muted);line-height:1.2;margin-top:auto}
+.tab[aria-selected=true]{background:linear-gradient(180deg,#fffdfa 0%,#f7f1e6 100%);border-color:#ccb98e;box-shadow:0 10px 20px rgba(74,54,20,.10);transform:translateY(-1px)}
+.tab .check{position:absolute;right:8px;top:7px;font-size:14px;color:var(--green);font-weight:800}
+.main{padding:16px 20px 0}
+.panels{display:grid;grid-template-columns:minmax(0,1fr)}
+.panel{grid-area:1/1;visibility:hidden;pointer-events:none;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:19px;min-width:0;align-self:stretch;box-shadow:var(--shadow)}
+.panel.active{visibility:visible;pointer-events:auto}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--teal-dark);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+.intro{font-size:13px;color:var(--muted);margin:0 0 14px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 13px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px;font-weight:700}
+.field label{line-height:1.25;min-height:29px;display:flex;align-items:end}
+.field input,.data input,.field select{width:100%;min-width:0;border:1px solid #dcd4c4;border-radius:8px;background:#fff;color:var(--ink);padding:9px 10px;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;height:38px;transition:border-color .15s ease, box-shadow .15s ease}
+.field input:hover,.data input:hover,.field select:hover{border-color:#c7baa0}
+.field input::placeholder,.data input::placeholder{color:#aaa396;font-weight:400}
+.field input.invalid,.data input.invalid{border-color:var(--red);background:#fff5f4}
+.section{border-top:1px solid var(--line);margin-top:15px;padding-top:14px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.metric{background:linear-gradient(180deg,#fbf8f2 0%,#f3ecde 100%);border:1px solid #ece3d1;border-radius:12px;padding:11px 12px;min-width:0;position:relative;overflow:hidden}
+.metric:before{content:'';position:absolute;left:0;top:0;width:100%;height:3px;background:linear-gradient(90deg,var(--gold),rgba(177,143,32,0))}
+.metric .label{font-size:11px;color:var(--muted);line-height:1.25;min-height:27px}
+.metric .value{font-size:24px;font-weight:800;letter-spacing:-.6px;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
+.metric .value small{font-size:12px;font-weight:400;letter-spacing:0}
+.bad{color:var(--burgundy)!important}.good{color:var(--green)!important}
+.bars{display:grid;gap:9px;margin:12px 0}
+.barrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,auto);column-gap:12px;row-gap:5px;align-items:start}
+.barrow .blabel{font-size:13px;line-height:1.3;min-width:0;overflow-wrap:break-word}
+.barrow .bvalue{text-align:right;font-size:15px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bartrack{grid-column:1/-1;background:#ece4d7;border-radius:6px;height:9px;overflow:hidden}
+.bartrack i{display:block;height:100%;border-radius:6px;transition:width .15s}
+.callout{border-left:4px solid var(--teal);padding:10px 12px;background:var(--teal-bg);border-radius:0 10px 10px 0;font-size:12px;margin:10px 0 0}
+.warn{border-left-color:var(--burgundy);background:var(--burgundy-bg)}
+.callout b{display:block;margin-bottom:3px;color:#2d2b27}
+.rows{display:grid;gap:0}
+.rline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:7px 0;border-bottom:1px solid #eee9df;font-size:13px;align-items:start}
+.rline:last-child{border-bottom:0}
+.rline strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.data{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}
+.data th{font-size:11px;color:var(--muted);font-weight:700;text-align:left;padding:5px 5px 7px;line-height:1.25}
+.data td{padding:5px;font-size:13px;border-top:1px solid #eee9df;vertical-align:middle}
+.data td:first-child,.data th:first-child{padding-left:0;width:24%}
+.data td:last-child,.data th:last-child{padding-right:0}
+.data .out{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.data input{height:33px;padding:5px 7px;font-size:13px}.data th.out{white-space:normal}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0 16px}.nav .muted{text-align:center}
+.summary{padding:20px 20px 22px;background:linear-gradient(180deg,#efe4cf 0%,#f5efe3 55%,#eef6f7 100%);border-top:1px solid var(--line)}
+.summary .metrics .metric{background:var(--white)}
+.finding{padding:10px 0;border-bottom:1px solid #dcd2bf;font-size:13px}.finding:last-child{border-bottom:0}.finding strong{display:block;margin-bottom:3px}
+.conclusion{margin-top:13px;padding:14px;background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(74,54,20,.06)}
+.conclusion ol{padding-left:19px;margin:5px 0 0;font-size:13px}.conclusion li+li{margin-top:6px}.summary .actions{margin-top:13px}.status{font-size:12px;color:var(--green);align-self:center}
+.graph{margin:6px 0 0;width:100%;display:block}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.foot{padding:13px 20px;background:linear-gradient(90deg,#e3d3ad 0%,#dfecef 100%);color:#5d5547;font-size:11px}.sub{margin-top:10px}.nowrap{white-space:nowrap}.visually-hidden{position:absolute;clip:rect(0,0,0,0);width:1px;overflow:hidden}
+@media(max-width:540px){.app{border-radius:0}.head{padding:20px 14px 14px}h1{font-size:25px}.tabs{padding:12px 8px 0;gap:4px}.tab{min-height:98px;padding:7px 5px}.tab .name{font-size:10px}.tab .acc{font-size:9px}.tab .check{right:3px}.main{padding:10px 8px 0}.panel{padding:13px}.summary{padding:15px 12px}.metric .value{font-size:21px}.data th{font-size:10px}.data input{padding:5px 3px}.barrow{column-gap:9px;grid-template-columns:minmax(0,1fr) auto}}
+@media print{body{background:white}.app{max-width:none;border:0;box-shadow:none}.head,.tabs,.main,.foot,.summary .actions{display:none}.summary{background:white;border:0}.summary .metrics{grid-template-columns:repeat(2,1fr)}.metric,.finding,.conclusion{break-inside:avoid}.summary:before{content:'Экспресс-анализ ОСВ — заключение для собственника';font-size:22px;font-weight:800;display:block;margin-bottom:14px}}
+
+/* Editorial edition */
+:root{--ink:#24352f;--muted:#646c65;--paper:#f8f2e7;--white:#fffdfa;--sand:#e7d5b6;--line:#ded5c5;--gold:#b58d37;--gold-dark:#80601c;--teal:#165b50;--teal-dark:#103e36;--teal-bg:#e8f1eb;--sky:#e5eff4;--sky-dark:#326880;--burgundy:#87394c;--burgundy-bg:#f5e5e9;--green:#287650;--red:#87394c;--shadow:none}
+body{background:#fff;font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+.app{border-radius:3px;box-shadow:none;border:1px solid #e2d9ca;background:#f8f2e7}
+.head{background:#123e35;border-top:0;border-bottom:5px solid #bd974c;padding:28px 27px 24px;color:#faf3e6;overflow:hidden}
+.head:after{width:205px;height:205px;top:-95px;right:-53px;border:1px solid #bca16b;border-radius:50%;background:none;box-shadow:0 0 0 22px #ffffff08,0 0 0 44px #ffffff05;opacity:.65}
+.head .eyebrow{color:#e4c78d;font-size:10px;letter-spacing:2.1px;position:relative;z-index:1}
+.head h1{font-family:Georgia,'Times New Roman',serif;color:#fff9ed;font-weight:700;font-size:37px;line-height:1.07;letter-spacing:-.7px;max-width:590px;margin:12px 0 13px;position:relative;z-index:1}
+.head p{color:#d5e4d8;font-size:14px;max-width:570px;position:relative;z-index:1}
+button{border-radius:5px;box-shadow:none;padding:10px 15px;transition:background .15s,border-color .15s;transform:none!important}
+button:hover{box-shadow:none;background:#f0e9dc;border-color:#a88f60}
+button.primary{background:#165b50;border-color:#165b50;color:#fff}
+button.primary:hover{background:#10493f;box-shadow:none}
+.head button.primary{background:#e8c985;color:#26382d;border-color:#e8c985}
+.head button.primary:hover{background:#f4dca6}
+.head #reset{background:transparent;border-color:#77988a;color:#fff6e6}
+.head #reset:hover{background:#29584a}
+.head .progress{color:#e7eee6;margin-top:18px}.track{background:#41685b;height:4px}.track span{background:#e2bf72}
+.demo{background:#254f43;color:#f5e9d4;border:1px solid #597765;border-left:3px solid #e8c985;border-radius:3px}
+.tabs{padding:18px 19px 0;gap:7px}
+.tab{--step:#89661c;--tint:#f0e4c9;background:var(--tint);border:1px solid transparent;border-top:3px solid var(--step);border-radius:4px;padding:11px 9px;min-height:119px;color:var(--step);box-shadow:none;gap:6px;transition:background .15s,color .15s}
+.tab:nth-child(1){--step:#8b681e;--tint:#f2e7cd}.tab:nth-child(2){--step:#195b50;--tint:#e1eee6}.tab:nth-child(3){--step:#36744f;--tint:#e4eee0}.tab:nth-child(4){--step:#326880;--tint:#e2edf2}.tab:nth-child(5){--step:#87394c;--tint:#f2e4e6}
+.tab .num{font-size:10px;letter-spacing:1px;color:inherit}.tab .icon{stroke:currentColor;width:24px;height:24px}.tab .name{color:inherit;font-size:12px;line-height:1.2}.tab .acc{color:inherit;opacity:.84}.tab .check{color:inherit}
+.tab:hover{background:var(--tint);border-color:var(--step)}.tab[aria-selected=true]{background:var(--step);color:white;border-color:var(--step);box-shadow:none;transform:none}.tab[aria-selected=true] .acc{opacity:.9}
+.main{padding:15px 19px 0}.panel{--accent:#8b681e;--accent-bg:#f2e7cd;border:1px solid #dfd6c6;border-radius:4px;padding:21px;box-shadow:none;border-top:4px solid var(--accent)}
+#panel1{--accent:#195b50;--accent-bg:#e1eee6}#panel2{--accent:#36744f;--accent-bg:#e4eee0}#panel3{--accent:#326880;--accent-bg:#e2edf2}#panel4{--accent:#87394c;--accent-bg:#f2e4e6}
+.meta{color:var(--accent);font-size:10px;letter-spacing:1.1px}.meta span:last-child{letter-spacing:.3px;text-transform:none;font-weight:400}
+h2{font-family:Georgia,'Times New Roman',serif;color:#233c32;font-size:25px;line-height:1.19;letter-spacing:-.4px;margin:10px 0 10px}
+h3{font-size:13px;font-weight:800;letter-spacing:.1px;color:#25483d;margin:0 0 12px}.intro{font-size:13px;line-height:1.55;color:#646b63}
+.fields{gap:12px 16px}.field{font-size:12px}.field label{line-height:1.3}.field input,.data input,.field select{background:#fff;border:1px solid #c9cfc5;border-radius:4px;box-shadow:none;font-size:15px}.field input:focus,.data input:focus,.field select:focus{border-color:var(--accent);outline:2px solid #b9d1c3;outline-offset:1px}.field input::placeholder,.data input::placeholder{color:#92998e}
+.section{margin-top:19px;padding-top:17px;border-color:#dfd9cf}.metrics{gap:9px;margin:12px 0 16px}.metric{border:0;border-radius:3px;background:var(--accent-bg,#e1eee6);border-left:3px solid var(--accent,#195b50);padding:12px 13px}.metric:before{display:none}.metric .label{font-size:11px;color:#43594e;min-height:27px}.metric .value{font-size:29px;font-weight:700;letter-spacing:-.8px;color:#183e33}.metric .value small{font-size:12px;color:#53655b}
+.bad{color:#87394c!important}.good{color:#287650!important}
+.bars{gap:11px;margin:13px 0 16px;padding:13px 14px;background:#faf6ed;border:1px solid #e9e0d1;border-radius:3px}.barrow{grid-template-columns:minmax(0,1fr) max-content;gap:6px 16px}.barrow .blabel{font-size:12px;line-height:1.4}.barrow .bvalue{font-size:15px;color:#273d32;text-align:right;white-space:nowrap}.bartrack{height:10px;background:#e8e1d4;border-radius:2px}.bartrack i{border-radius:2px}
+.callout{border-left:3px solid #326880;background:#e5eff4;color:#284b5c;border-radius:2px;padding:12px 13px;font-size:12px;line-height:1.5}.callout b{color:inherit}.warn{background:#f4e4e8;color:#702d3f;border-left-color:#87394c}
+.rline{border-color:#e8e3da;padding:8px 0}.data th{background:#e9eee7;color:#39594a;padding:9px 5px}.data td{border-color:#e8e3da;padding:7px 5px}.data th:first-child,.data td:first-child{padding-left:6px}.data td:last-child,.data th:last-child{padding-right:7px}.data input{font-size:13px}
+.nav{padding:13px 0 18px}.nav button.primary{background:#195b50}.nav .muted{color:#627064}
+.summary{padding:24px 23px;background:#ede2ce;border-top:1px solid #d5c6a9}.summary .eyebrow{color:#89671f;letter-spacing:1.6px}.summary h2{font-size:29px;margin:9px 0 15px}.summary .metrics .metric{background:#fffaf0;border-left:3px solid #a5853e}.summary .metrics .metric:nth-child(2){background:#dcebe1;border-left-color:#195b50}.summary .metrics .metric:nth-child(3){background:#e2edf2;border-left-color:#326880}.summary .metrics .metric:nth-child(4){background:#f2e4e6;border-left-color:#87394c}.finding{padding:12px 0;border-color:#d7cbb4}.finding strong{color:#264c3d}.conclusion{border-radius:3px;background:#fffcf4;box-shadow:none;border:1px solid #d8cbb1;padding:16px}.foot{background:#123e35;color:#e1dfce;padding:13px 23px;font-size:11px}.status{color:#195b50}
+@media(max-width:540px){.head{padding:23px 15px 18px}.head h1{font-size:29px}.tabs{padding:12px 7px 0;gap:4px}.tab{padding:8px 5px;min-height:102px}.tab .name{font-size:10px}.tab .acc{font-size:9px}.main{padding:10px 7px 0}.panel{padding:14px 12px}.panel h2{font-size:22px}.metric{padding:9px}.metric .value{font-size:23px}.bars{padding:9px}.barrow{gap:5px 10px}.summary{padding:20px 13px}.summary h2{font-size:25px}.foot{padding:11px 13px}}
+@media print{.summary{background:white;border:0}.app{border:0}.summary .metrics .metric{background:white!important}.conclusion{border:0;padding:0}}
+
+/* Journal palette */
+:root{--ink:#2A2F33;--muted:#62686B;--paper:#FFFCF8;--white:#FFFFFF;--sand:#FEF1E2;--line:#E6D8C6;--gold:#B18F20;--gold-dark:#806612;--teal:#17674F;--teal-dark:#17674F;--teal-bg:#E4F0E7;--sky:#E5F0F6;--sky-dark:#346C85;--green:#17674F;--green-bg:#E4F0E7;--red:#A04642;--rose:#FCEBE8;--burgundy:#A04642;--burgundy-bg:#FCEBE8}
+body{background:#fff;color:var(--ink)}
+.app{background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:none}
+.head{background:var(--sand);color:var(--ink);border-top:5px solid var(--gold);border-bottom:1px solid var(--line);padding:26px 26px 23px;isolation:isolate}
+.head:before,.head:after{display:none}
+.head .eyebrow{color:var(--gold-dark);font-size:10px;letter-spacing:1.9px}
+.head h1{font-family:Georgia,'Times New Roman',serif;color:var(--ink);font-size:36px;line-height:1.12;letter-spacing:-.7px;margin:12px 0;max-width:630px}
+.head p{color:var(--ink);font-size:14px;max-width:600px}
+button{border-radius:5px;background:#fff;border:1px solid #D9C7AD;color:var(--ink);box-shadow:none}
+button.primary,.head button.primary,.nav button.primary,.summary button.primary{background:var(--gold);border:1px solid var(--gold);color:#171C1F;box-shadow:none}
+button.primary:hover,.head button.primary:hover,.nav button.primary:hover,.summary button.primary:hover{background:#C5A43D;border-color:#A38318;color:#171C1F}
+.head #reset,.summary #print{background:#fffdf9;border:1px solid #D8C4A9;color:var(--ink)}
+.head #reset:hover,.summary #print:hover{background:#FAE8CF}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.head .progress{color:var(--muted);margin-top:17px}.track{background:#EADCC8;height:6px}.track span{background:var(--gold)}
+.demo{background:#FFF9EF;color:var(--ink);border:1px solid #E5D2A6;border-left:3px solid var(--gold);border-radius:4px}
+.tabs{padding:18px 19px 0;gap:7px}
+.tab{--step:var(--gold-dark);--tint:var(--sand);background:var(--tint);border:1px solid transparent;border-top:3px solid var(--step);border-radius:5px;min-height:119px;color:var(--ink);padding:11px 9px;box-shadow:none}
+.tab:nth-child(1){--step:#B18F20;--tint:#FEF1E2}.tab:nth-child(2){--step:#789C81;--tint:#E4F0E7}.tab:nth-child(3){--step:#789EAC;--tint:#E5F0F6}.tab:nth-child(4){--step:#789C81;--tint:#E4F0E7}.tab:nth-child(5){--step:#789EAC;--tint:#E5F0F6}
+.tab .num{color:var(--ink);font-size:10px}.tab .icon{stroke:var(--teal);width:25px;height:25px}.tab .name,.tab .acc{color:var(--ink)}.tab .check{color:var(--teal)}
+.tab:hover{background:var(--tint);border-color:var(--gold)}
+.tab[aria-selected=true]{background:var(--sand);color:var(--ink);border:1px solid var(--gold);border-top:4px solid var(--gold);box-shadow:inset 0 -3px var(--gold);transform:none}.tab[aria-selected=true] .num{color:var(--gold-dark)}.tab[aria-selected=true] .icon{stroke:var(--teal)}
+.main{padding:15px 19px 0}.panel{--accent:var(--gold);--accent-bg:var(--sand);padding:21px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:5px;box-shadow:none}
+#panel1,#panel2,#panel3,#panel4{--accent:var(--gold);--accent-bg:var(--sand)}
+h2,.panel h2,.summary h2{color:var(--ink);font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:700;line-height:1.2}.meta{color:var(--gold-dark)}.intro,.note,.muted{color:var(--muted)}h3,.section>h3:first-child,.conclusion h3{color:var(--ink)}.field label{color:var(--ink)}
+.field input,.data input,.field select{background:#fff;color:var(--ink);border:1px solid #D8CDBF;border-radius:4px;font-weight:600}.field input:focus,.data input:focus,.field select:focus{border-color:var(--gold);outline:2px solid #EBD8A2}
+.section{border-color:var(--line)}.section>h3:first-child{display:flex;align-items:center;gap:10px;font-size:12px;text-transform:uppercase;letter-spacing:1px}.section>h3:first-child:after{content:'';height:1px;flex:1;background:var(--line)}
+.metrics{gap:9px}.metric{background:var(--sand);border:1px solid #F0E1CF;border-left:3px solid var(--gold);border-radius:5px;padding:12px 13px}.metric:nth-child(even){background:var(--sky);border-color:#D7E5ED;border-left-color:#8AAEBD}.metric .label,.metric .value small{color:var(--ink)}.metric .value{color:var(--ink);font-size:29px;font-weight:800}.metric .value.good,.good{color:var(--teal)!important}.metric .value.bad,.bad{color:var(--red)!important}
+#res0 .metric:nth-child(4),#res1 .metric:nth-child(3){background:var(--green-bg);border-color:#D2E4D7;border-left-color:#80A48A}
+.bars{background:#FFFAF3;border:1px solid #EEDFCB;border-radius:5px;padding:13px 14px}.barrow{grid-template-columns:minmax(0,1fr) max-content;gap:6px 18px}.barrow .blabel{color:var(--ink);min-width:0;overflow-wrap:anywhere}.barrow .bvalue{color:var(--ink);text-align:right;justify-self:end;font-variant-numeric:tabular-nums}.bartrack{background:#EDE5D8;height:10px}
+.callout{background:var(--green-bg);color:var(--ink);border-left:3px solid var(--teal);border-radius:3px}.callout b{color:var(--ink)}.warn{background:var(--sand);color:var(--ink);border-left-color:var(--gold)}.data th{background:var(--sky);color:var(--ink)}.data td{border-color:var(--line)}
+.summary{padding:23px;background:var(--sand);border-top:3px solid var(--gold);color:var(--ink)}.summary .eyebrow{color:var(--gold-dark)}.summary h2{color:var(--ink);font-size:29px}.summary .metrics .metric{background:#FFFDF9;border:1px solid #E9D8C2;border-left:3px solid var(--gold)}.summary .metrics .metric:nth-child(2){background:var(--green-bg);border-color:#D2E4D7;border-left-color:#80A48A}.summary .metrics .metric:nth-child(3){background:var(--sky);border-color:#D4E5EE;border-left-color:#8AAEBD}.summary .metrics .metric:nth-child(4){background:#FFFDF9;border-color:#E9D8C2;border-left-color:var(--gold)}.summary .metric .label,.summary .finding,.summary .finding strong{color:var(--ink)}.summary .finding{border-color:#E4D5C2}.summary .conclusion{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:5px}.summary #findings .note{color:var(--muted)}.summary .status{color:var(--teal)}
+.foot{background:#FFFAF3;color:var(--ink);border-top:1px solid var(--line);padding:13px 23px}
+@media(max-width:540px){.head{padding:21px 14px 18px}.head h1{font-size:29px}.tabs{padding:12px 7px 0;gap:4px}.tab{min-height:105px;padding:8px 5px}.tab .name{font-size:10px}.tab .acc{font-size:9px}.main{padding:10px 7px 0}.panel{padding:14px 12px}.panel h2{font-size:22px}.metric{padding:10px 9px}.metric .value{font-size:23px}.bars{padding:9px}.barrow{gap:5px 10px}.summary{padding:19px 13px}.summary h2{font-size:25px}}
+@media print{body,.app,.summary{background:white!important;color:#2A2F33!important;box-shadow:none}.summary{border:0}.summary .metrics .metric{background:white!important}.summary .conclusion{border:0;padding:0}}
+
+/* Typography and lighter header controls */
+.head h1{font-size:25.2px;line-height:1.2;letter-spacing:-.3px;margin:0 0 10px;color:#2A2F33}
+.panel h2{font-size:18.2px;line-height:1.3;letter-spacing:0;color:#2A2F33}
+.head{padding-top:22px}
+.head #demo,.head #reset{border-radius:999px;padding:8px 17px;font-size:13px;font-weight:600;line-height:1.35;color:#2A2F33;box-shadow:none;min-height:36px}
+.head #demo{background:#FFF9EF;border:1px solid #B18F20}
+.head #reset{background:#FFFFFF;border:1px solid #D8C4A9}
+.head #demo:hover{background:#F5E3B6;border-color:#B18F20;color:#2A2F33}
+.head #reset:hover{background:#FFF9EF;border-color:#B18F20;color:#2A2F33}
+.head p,.panel h2,.panel h3,.tab .name,.tab .acc,.field label,.field input,.data input,.field select,.barrow .blabel,.barrow .bvalue{color:#2A2F33}
+@media(max-width:540px){.head h1{font-size:20.3px}.panel h2{font-size:15.4px}.head #demo,.head #reset{padding:8px 12px;font-size:12px}.head{padding-top:18px}}
+
+
+/* Separate final results tab */
+.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tab:nth-child(6){--step:#B18F20;--tint:#FEF1E2}
+.tab .name{overflow-wrap:normal;hyphens:auto}
+#summary[hidden],#panels[hidden],#next[hidden]{display:none}
+#summary{border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:5px}
+#summary h2{font-size:18.2px;line-height:1.3}
+@media(max-width:540px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tab{min-height:84px}.tab .name{font-size:11px}#summary h2{font-size:15.4px}}
+@media print{.main{display:block!important;padding:0!important}.main .panels,.main .nav{display:none!important}#summary[hidden],#summary{display:block!important;border:0!important;padding:0!important}}
+</style></head><body><main class="app" id="app">
+<header class="head"><h1>Что на самом деле показала ваша оборотка</h1><p>Пять шагов от предварительной оценки прибыли до разговора с собственником. Введите данные — показатели и выводы рассчитаются автоматически.</p><div class="actions"><button class="primary" id="demo">Загрузить пример из статьи</button><button id="reset">Ввести свои данные</button></div><div class="demo" id="demoNote">Демо: исходные показатели прибыли и запасов взяты из статьи, остатки расчетов восстановлены по приведенной динамике. Для счета 76 показана только дополнительная закупка и дополнительный бонус, без поступлений от продажи товаров. Данные платежного прогноза, резерв и отсутствие других разовых операций — условные допущения для демонстрации.</div><div class="progress"><span id="progressText">Рассчитано 0 из 5</span><div class="track"><span id="progressBar"></span></div></div></header>
+<nav class="tabs" role="tablist" aria-label="Шаги анализа" id="tabs"></nav><div class="main"><div class="panels" id="panels"></div><section class="summary" id="summary" role="tabpanel" aria-labelledby="tab5" hidden><div class="eyebrow">Результаты анализа</div><h2>С чем идти к собственнику</h2><div id="summaryMetrics"></div><div id="findings"></div><div class="conclusion" id="conclusion"></div><div class="actions"><button class="primary" id="copy">Скопировать заключение</button><button id="print">Сохранить в PDF / печать</button><span class="status" role="status" id="status"></span></div></section><div class="nav"><button id="prev">← Назад</button><span class="muted" id="stepText"></span><button class="primary" id="next">Далее →</button></div></div>
+<footer class="foot">Суммы — в млн руб. Расчеты предварительные. Данные обрабатываются только в браузере и никуда не отправляются.</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), names=['Рентабельность','Качество прибыли','Оборотный капитал','Прочие расчеты','Ликвидность'], accounts=['Счет 90','Счет 91','60, 62 и запасы','Счет 76','Счет 51'];
+const icons=['<path d="M3 19V5M3 19h18M6 15l4-5 4 3 6-7"/>','<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/>','<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 5 9-5M12 12v9"/>','<path d="M3 8h17l-4-4M21 16H4l4 4"/>','<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 8l13-5M21 11h-6a2 2 0 0 0 0 5h6"/>'];
+const titles=['Сколько прибыли недополучили','Сколько компания действительно заработала','Сколько денег потребовал рост бизнеса','Какие операции отвлекают деньги','Хватит ли бизнесу денег'];
+const intros=['Сопоставьте обороты счета 90 за два года. Введите расходы по продажам целиком: себестоимость, коммерческие и управленческие расходы.','Уточните предварительную прибыль до налогообложения. Неучтенные расходы из первого шага уже попадут в расчет.','Используйте уточненные остатки по счетам 60, 62 и счетам учета запасов. Долги и авансы указывайте отдельно, без двойного учета.','Выберите существенную операцию по счету 76 и связанные с ней расчеты. Укажите поступления и платежи, относящиеся к этой операции.','Введите общие поступления и платежи по месяцам I квартала. Проверьте, как задержка поступления изменит денежный прогноз.'];
+const demoOriginal=$('demoNote').textContent; let step=0,last=null; const defaults={miss:'0',salesAdj:'0',otherInc:'0',otherExp:'0',advOut0:'0',advOut1:'0',advIn0:'0',advIn1:'0',gap0:'0',delay:'0'};
+const field=(id,label,ph='Введите сумму',signed=false)=>`<div class="field"><label for="${id}">${label}</label><input id="${id}" data-num ${signed?'data-signed':''} type="text" inputmode="decimal" autocomplete="off" placeholder="${ph}"></div>`;
+const fields=a=>`<div class="fields">${a.map(x=>field(...x)).join('')}</div>`;
+const monthNames=['Январь','Февраль','Март'];
+function monthTable(prefix,outputs){return `<table class="data"><thead><tr><th>Месяц</th><th>Поступления</th><th>Платежи</th><th class="out">${prefix==='deal'?'Накопленный поток':'Остаток на конец'}</th></tr></thead><tbody>${monthNames.map((m,i)=>`<tr><td>${m}</td><td><input data-num id="${prefix}in${i}" aria-label="${m}: поступления" inputmode="decimal" placeholder="0"></td><td><input data-num id="${prefix}out${i}" aria-label="${m}: платежи" inputmode="decimal" placeholder="0"></td><td class="out" id="${outputs}${i}">—</td></tr>`).join('')}</tbody></table>`}
+const section=(id)=>`<div class="section" id="${id}"></div>`;
+const content=[fields([['rev0','Выручка за предыдущий год'],['rev1','Выручка за отчетный год'],['cost0','Расходы по продажам за предыдущий год'],['cost1','Расходы по продажам за отчетный год'],['miss','Неучтенные расходы отчетного года','0'],['budget','Прибыль от продаж по бюджету (необязательно)','—',true]])+section('res0'),
+fields([['pbt','Предварительная прибыль до налогообложения','Введите сумму',true],['salesAdj','Другие корректировки прибыли от продаж (+/−)','0',true],['otherInc','Прочие доходы, которые нужно исключить','0'],['otherExp','Прочие расходы, которые нужно исключить','0'],['onceInc','Разовые доходы после корректировок','0, если нет'],['onceExp','Разовые расходы после корректировок','0, если нет']])+`<p class="note sub">Корректировки прибыли от продаж вводите со знаком. В разовых операциях указывайте только суммы, оставшиеся в прибыли после корректировок.</p>`+section('res1'),
+`<table class="data"><thead><tr><th style="width:44%">Показатель</th><th>На начало года</th><th>На конец года</th></tr></thead><tbody>${[['stock','Запасы'],['ar','Долги покупателей'],['ap','Долги поставщикам'],['advOut','Выданные авансы'],['advIn','Полученные авансы']].map(([k,t])=>`<tr><td>${t}</td>${[0,1].map(i=>`<td><input data-num id="${k+i}" aria-label="${t}, ${i?'на конец':'на начало'} года" inputmode="decimal" placeholder="0"></td>`).join('')}</tr>`).join('')}</tbody></table>`+section('res2'),
+fields([['gap0','Деньги, уже отвлеченные в операцию на начало года','0']])+monthTable('deal','dealoutval')+section('res3'),
+fields([['cash','Остаток денег на начало года'],['reserve','Необходимый запас ликвидности']])+monthTable('pay','payoutval')+`<div class="section"><h3>А если деньги поступят позже?</h3><div class="fields"><div class="field"><label for="delayMonth">Месяц задержки</label><select id="delayMonth">${monthNames.map((m,i)=>`<option value="${i}">${m}</option>`).join('')}</select></div>${field('delay','Сумма задержки на один месяц','0')}</div><p class="note sub">Переносим указанную сумму на следующий месяц. При задержке в марте — за пределы квартала.</p></div>`+section('res4')];
+$('tabs').innerHTML=names.map((n,i)=>`<button class="tab" type="button" role="tab" id="tab${i}" aria-controls="panel${i}" aria-selected="false"><span class="num">0${i+1}</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[i]}</svg><span class="name">${n}</span><span class="acc">${accounts[i]}</span><span class="check" id="check${i}"></span></button>`).join('');
+$('tabs').insertAdjacentHTML('beforeend',`<button class="tab" type="button" role="tab" id="tab5" aria-controls="summary" aria-selected="false"><span class="num">06</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="name">Итоги</span><span class="acc">Заключение</span><span class="check" id="check5"></span></button>`);
+$('panels').innerHTML=names.map((n,i)=>`<section class="panel" id="panel${i}" role="tabpanel" aria-labelledby="tab${i}"><div class="meta"><span>Шаг 0${i+1} / ${accounts[i]}</span><span>млн руб.</span></div><h2>${titles[i]}</h2><p class="intro">${intros[i]}</p>${content[i]}</section>`).join('');
+function number(id){const el=$(id);if(!el)return null;const t=el.value.trim().replace(/\s/g,'').replace(',','.');if(!t||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(t))return null;const x=Number(t);return Number.isFinite(x)&&(el.hasAttribute('data-signed')||x>=0)?x:null}
+const has=(...a)=>a.every(k=>number(k)!==null);const n=number;const fmt=x=>x===null||x===undefined||!Number.isFinite(x)?'—':(Math.abs(x)<1e-9?0:x).toLocaleString('ru-RU',{maximumFractionDigits:2});const sign=x=>x===null||x===undefined?'—':(x>1e-9?'+':'')+fmt(x);const pct=x=>x===null?'—':fmt(x)+'%';const money=(x,s=false)=>s?sign(x):fmt(x);
+const metric=(label,v,cls='',unit='млн руб.')=>`<div class="metric"><div class="label">${label}</div><div class="value ${cls}">${v}${v==='—'||!unit?'':` <small>${unit}</small>`}</div></div>`;const metrics=(...m)=>`<div class="metrics">${m.join('')}</div>`;const line=(label,v,cls='')=>`<div class="rline"><span>${label}</span><strong class="${cls}">${v}</strong></div>`;const call=(t,s,w=false)=>`<div class="callout ${w?'warn':''}"><b>${t}</b>${s}</div>`;const color=(x,positiveBad=false)=>x===null||Math.abs(x)<1e-9?'':((x>0)===positiveBad?'bad':'good');
+function bars(rows){const max=Math.max(1,...rows.map(a=>Math.abs(a[1]??0)));return `<div class="bars">${rows.map(([t,v,c])=>`<div class="barrow"><span class="blabel">${t}</span><span class="bvalue">${fmt(v)}</span><div class="bartrack"><i style="width:${v===null?0:Math.abs(v)/max*100}%;background:${c}"></i></div></div>`).join('')}</div>`}
+function monthly(prefix,initial){const ids=monthNames.flatMap((_,i)=>[prefix+'in'+i,prefix+'out'+i]);if(initial===null||!has(...ids))return null;let x=initial;return [x,...monthNames.map((_,i)=>x+=n(prefix+'in'+i)-n(prefix+'out'+i))]}
+function graph(base,stress){if(!base)return '';const vals=base.concat(stress||[]),hi=Math.max(0,...vals),lo=Math.min(0,...vals),range=Math.max(1,hi-lo);const X=i=>42+i*166,Y=v=>13+(hi-v)/range*108;const path=(a,c)=>a?`<polyline points="${a.map((v,i)=>`${X(i)},${Y(v)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>${a.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${c}"><title>${fmt(v)} млн руб.</title></circle>`).join('')}`:'';return `<svg class="graph" viewBox="0 0 578 150" role="img" aria-label="Прогноз остатков денег по месяцам">${[0,.25,.5,.75,1].map(t=>`<line x1="42" x2="540" y1="${Y(lo+(hi-lo)*t)}" y2="${Y(lo+(hi-lo)*t)}" stroke="#E6D8C6"/>`).join('')}<line x1="42" x2="540" y1="${Y(0)}" y2="${Y(0)}" stroke="#8AAEBD" stroke-dasharray="4 4"/>${path(base,'#B18F20')}${path(stress,'#A04642')}${['Начало года','Январь','Февраль','Март'].map((m,i)=>`<text x="${X(i)}" y="143" font-size="11" fill="#62686B" text-anchor="${i===0?'start':i===3?'end':'middle'}">${m}</text>`).join('')}</svg><div class="legend"><span><i class="dot" style="background:#B18F20"></i>Базовый прогноз</span>${stress?'<span><i class="dot" style="background:#A04642"></i>Стресс-сценарий</span>':''}<span>Пунктир — ноль</span></div>`}
+function calc(){
+ document.querySelectorAll('[data-num]').forEach(e=>e.classList.toggle('invalid',e.value.trim()!==''&&n(e.id)===null));
+ const salesOK=has('rev0','rev1','cost0','cost1','miss')&&n('rev0')>0&&n('rev1')>0;const p0=salesOK?n('rev0')-n('cost0'):null,p1=salesOK?n('rev1')-n('cost1'):null,p1a=salesOK?p1-n('miss'):null,m0=salesOK?p0/n('rev0')*100:null,m1=salesOK?p1a/n('rev1')*100:null,target=salesOK?n('rev1')*m0/100:null,rg=salesOK?(n('rev1')/n('rev0')-1)*100:null;
+ $('res0').innerHTML='<h3>Результаты расчета</h3>'+metrics(metric('Рост выручки',rg===null?'—':sign(rg)+'%','',''),metric('Уточненная прибыль от продаж',fmt(p1a)),metric('Рентабельность прошлого года',pct(m0),'',''),metric('Текущая рентабельность после шага 1',pct(m1),salesOK&&m1<m0?'bad':'',''))+'<h3>Прибыль от продаж при фактической выручке</h3>'+bars([['При прошлогодней рентабельности',target,'#B18F20'],['До корректировки',p1,'#789EAC'],['После корректировки',p1a,'#A04642']])+(salesOK?line('Отклонение от прибыли при прежней рентабельности',sign(p1a-target),color(p1a-target))+(n('budget')!==null?line('Отклонение от бюджета',sign(p1a-n('budget')),color(p1a-n('budget'))):'')+call('Что это значит',m1<m0?'Рентабельность снизилась. Проверьте, какие расходы росли быстрее выручки.':'Рентабельность сохранилась или выросла. Уточните факторы изменения результата.'):'<p class="note">Введите данные за оба года. Выручка должна быть больше нуля.</p>');
+ const corrOK=has('pbt','miss','salesAdj','otherInc','otherExp');const corrected=corrOK?n('pbt')-n('miss')+n('salesAdj')-n('otherInc')+n('otherExp'):null;const normalized=corrOK&&has('onceInc','onceExp')?corrected-n('onceInc')+n('onceExp'):null;const finalSales=salesOK&&has('salesAdj')?p1a+n('salesAdj'):null,finalMargin=finalSales!==null?finalSales/n('rev1')*100:null;
+ $('res1').innerHTML='<h3>Результаты расчета</h3>'+metrics(metric('Предварительная прибыль',fmt(n('pbt'))),metric('Прибыль после корректировок',fmt(corrected),corrOK?color(corrected-n('pbt')):''),metric('Нормализованная прибыль',fmt(normalized)),metric('Рентабельность после корректировок',pct(finalMargin),'',''))+(corrOK?'<div class="rows">'+line('Неучтенные расходы',sign(-n('miss')),color(-n('miss')))+line('Другие корректировки прибыли от продаж',sign(n('salesAdj')),color(n('salesAdj')))+line('Исключенные прочие доходы',sign(-n('otherInc')),color(-n('otherInc')))+line('Исключенные прочие расходы',sign(n('otherExp')),color(n('otherExp')))+line('Уточненная прибыль',fmt(corrected))+'</div>':'')+(normalized===null?'<p class="note sub">Для нормализованной прибыли укажите разовые доходы и расходы после корректировок, даже если они равны нулю.</p>':call('Что это значит',normalized<corrected?'Разовые операции улучшили результат. Сопоставьте нормализованную прибыль с бюджетом нового года.':'Сопоставьте нормализованную прибыль с планом и оцените повторяемость нестабильных операций.'));
+ const wcOK=has(...['stock','ar','ap','advOut','advIn'].flatMap(k=>[k+0,k+1]));const wc=i=>n('stock'+i)+n('ar'+i)-n('ap'+i)+n('advOut'+i)-n('advIn'+i);const w0=wcOK?wc(0):null,w1=wcOK?wc(1):null,dw=wcOK?w1-w0:null,wg=wcOK&&w0>0?(w1/w0-1)*100:null,ex=wcOK&&w0>0&&rg!==null?w1-w0*(1+rg/100):null;
+ $('res2').innerHTML='<h3>Результаты расчета</h3>'+metrics(metric('Оборотный капитал на начало года',fmt(w0)),metric('Оборотный капитал на конец года',fmt(w1)),metric('Изменение потребности в деньгах',sign(dw),color(dw,true)),metric('Темп прироста оборотного капитала',wg===null?'—':sign(wg)+'%','',''))+(wcOK?'<div class="rows">'+[['Запасы',n('stock1')-n('stock0')],['Долги покупателей',n('ar1')-n('ar0')],['Долги поставщикам',n('ap0')-n('ap1')],['Выданные авансы',n('advOut1')-n('advOut0')],['Полученные авансы',n('advIn0')-n('advIn1')]].map(([t,v])=>line(t,sign(v),color(v,true))).join('')+'</div>':'')+(ex!==null?call('Сопоставьте с ростом выручки',`Выручка: ${sign(rg)}%. Отклонение от потребности при пропорциональном росте выручки: <b style="display:inline">${sign(ex)} млн руб.</b> Это ориентир, а не гарантированный резерв денег.`,ex>0):wcOK&&w0<=0?'<p class="note sub">При нулевом или отрицательном начальном оборотном капитале процент роста не рассчитываем. Ориентируйтесь на абсолютное изменение.</p>':'');
+ const deal=monthly('deal',has('gap0')?-n('gap0'):null),peak=deal?Math.max(0,-Math.min(...deal)):null;monthNames.forEach((_,i)=>{const e=$('dealoutval'+i);e.textContent=deal?sign(deal[i+1]):'—';e.classList.toggle('bad',!!deal&&deal[i+1]<0)});
+ $('res3').innerHTML='<h3>Результаты расчета</h3>'+metrics(metric('Максимальная потребность по месячным остаткам',fmt(peak),peak>0?'bad':''),metric('Непокрытый остаток на конец марта',deal?fmt(Math.max(0,-deal[3])):'—'))+(deal?bars(monthNames.map((m,i)=>[m+' · накопленный поток',deal[i+1],deal[i+1]<0?'#A04642':'#17674F']))+call('Что это значит',deal[3]<0?'К концу квартала введенные поступления не покрывают вложенные в операцию деньги. Уточните сроки их возврата.':'По введенным месячным данным операция окупает денежные вложения к концу квартала. Проверьте сроки внутри месяцев.'):'')+'<p class="note sub">Месячный расчет может занижать пиковую потребность внутри месяца. Не суммируйте этот результат с изменением оборотного капитала без сверки операций.</p>';
+ const base=monthly('pay',n('cash'));const di=Number($('delayMonth').value),delay=n('delay');const stressOK=!!base&&delay!==null&&delay<=n('payin'+di);const stress=stressOK?base.map((v,i)=>v-(i===di+1?delay:0)):null;const min=base?Math.min(...base):null,sm=stress?Math.min(...stress):null,limit=stress&&has('reserve')?Math.max(0,Math.min(min,sm)-n('reserve')):null;monthNames.forEach((_,i)=>{const e=$('payoutval'+i);e.textContent=base?fmt(base[i+1]):'—';e.classList.toggle('bad',!!base&&base[i+1]<0)});
+ $('res4').innerHTML=(base&&delay!==null&&!stressOK?call('Проверьте сумму задержки','Она не должна превышать поступления за выбранный месяц.',true):'')+metrics(metric('Минимальный остаток по базовому прогнозу',fmt(min),min<0?'bad':''),metric('Минимальный остаток в стресс-сценарии',fmt(sm),sm<0?'bad':''))+graph(base,stress)+metrics(metric('Предварительный денежный лимит для распределения',fmt(limit),limit===0?'bad':''))+(limit===null?'<p class="note">Заполните месячный прогноз, запас ликвидности и параметры задержки (0, если не моделируете ее).</p>':'')+call('Не спешите согласовывать дивиденды','Положительные остатки на конец месяца не гарантируют отсутствия кассовых разрывов внутри месяца. Проверьте календарь по дням, проведите детальный стресс-тест и учтите чистую прибыль и другие ограничения на выплаты.',true);
+ const ready=[salesOK,normalized!==null,wcOK,!!deal,limit!==null];const done=ready.filter(Boolean).length;$('progressText').textContent=`Рассчитано ${done} из 5`;$('progressBar').style.width=done*20+'%';ready.forEach((v,i)=>$('check'+i).textContent=v?'✓':'');$('check5').textContent=done===5?'✓':'';
+ $('summaryMetrics').innerHTML=metrics(metric('Прибыль до проверки',fmt(n('pbt'))),metric('Прибыль после корректировок',fmt(corrected)),metric('Изменение оборотного капитала',sign(dw),color(dw,true)),metric('Предварительный денежный лимит',fmt(limit),limit===0?'bad':''));
+ const findings=[],actions=[];const margin=finalMargin??m1;
+ if(salesOK&&margin<m0) findings.push(['Рентабельность снизилась',`На ${fmt(m0-margin)} п. п. относительно прошлого года.`]);
+ if(corrOK&&corrected<n('pbt')) findings.push(['Предварительная прибыль изменилась',`Уточненная оценка ниже первоначальной на ${fmt(n('pbt')-corrected)} млн руб.`]);
+ if(normalized!==null&&normalized<corrected) findings.push(['Разовый эффект',`Разовые операции повысили прибыль на ${fmt(corrected-normalized)} млн руб.`]);
+ if(ex!==null&&ex>0) findings.push(['Рост требует больше денег',`Потребность выше ориентира при пропорциональном росте выручки на ${fmt(ex)} млн руб.`]);
+ if(peak!==null&&peak>0) findings.push(['Операция требует финансирования',`По месячным остаткам — до ${fmt(peak)} млн руб.`]);
+ if(limit!==null&&limit===0) findings.push(['Денежного запаса для распределения нет','По введенному месячному прогнозу и выбранному стресс-сценарию.']);
+ if(salesOK&&margin<m0&&ex!==null&&ex>0) actions.push('Рассмотреть рентабельность и потребность в деньгах вместе. Проверить коммерческие решения, которые могли одновременно повлиять на маржу и оборотный капитал.');
+ if(ex!==null&&ex>0&&peak>0) actions.push('Сопоставить закупки, запасы и сроки расчетов. Не складывать потребности в финансировании до исключения двойного учета.');
+ if(corrOK&&corrected!==n('pbt')) actions.push('Представить уточненную оценку прибыли вместо предварительной.');
+ if(normalized!==null&&normalized!==corrected) actions.push('Сопоставить нормализованную прибыль с бюджетом нового года.');
+ if(limit===null) actions.push('Не согласовывать сумму дивидендов до оценки ликвидности.');else actions.push('Проверить дневной платежный календарь и сопоставить денежный лимит с другими ограничениями на распределение прибыли.');
+ $('findings').innerHTML=findings.length?findings.map(([t,s])=>`<div class="finding"><strong>${t}</strong>${s}</div>`).join(''):'<p class="note">Выводы появятся по мере заполнения данных. Отсутствие сигнала не означает отсутствия рисков.</p>';
+ const missing=names.filter((_,i)=>!ready[i]);$('conclusion').innerHTML='<h3>Что обсудить</h3>'+(done||corrOK?'<ol>'+actions.map(a=>`<li>${a}</li>`).join('')+'</ol>':'<p class="note">Начните с первого шага или загрузите пример.</p>')+(missing.length?`<p class="note sub">Не завершены проверки: ${missing.join(', ').toLowerCase()}.</p>`:'<p class="note sub">Все пять направлений рассчитаны. Выводы остаются предварительными.</p>');
+ last={ready,findings,actions,missing,pbt:n('pbt'),corrected,normalized,dw,peak,limit};
+}
+function show(i){step=i;names.forEach((_,k)=>{const on=k===step;$('tab'+k).setAttribute('aria-selected',on);$('tab'+k).tabIndex=on?0:-1;$('panel'+k).classList.toggle('active',on);$('panel'+k).inert=!on;$('panel'+k).setAttribute('aria-hidden',!on)});const final=i===5;$('tab5').setAttribute('aria-selected',final);$('tab5').tabIndex=final?0:-1;$('panels').hidden=final;$('summary').hidden=!final;$('prev').disabled=i===0;$('next').hidden=final;$('next').textContent=i===4?'К итогам →':'Далее →';$('stepText').textContent=final?'Итоги анализа':`Шаг ${i+1} из 5`}
+
+function load(data,isDemo){document.querySelectorAll('[data-num]').forEach(e=>e.value=data[e.id]??'');$('delayMonth').value='0';$('demoNote').textContent=demoOriginal;$('demoNote').classList.toggle('on',isDemo);$('status').textContent='';show(0);calc()}
+const demo={...defaults,rev0:'500',rev1:'550',cost0:'425',cost1:'490',miss:'6',pbt:'42',salesAdj:'15',otherInc:'25',onceInc:'0',onceExp:'0',stock0:'90',stock1:'130',ar0:'80',ar1:'120',ap0:'70',ap1:'105',dealin0:'0',dealout0:'20',dealin1:'0',dealout1:'0',dealin2:'7',dealout2:'0',cash:'20',reserve:'5',payin0:'100',payout0:'110',payin1:'100',payout1:'100',payin2:'120',payout2:'100',delay:'8'};
+$('demo').onclick=()=>load(demo,true);$('reset').onclick=()=>load(defaults,false);$('prev').onclick=()=>show(step-1);$('next').onclick=()=>{if(step<5)show(step+1)};[...names,'Итоги'].forEach((_,i)=>{$('tab'+i).onclick=()=>show(i);$('tab'+i).onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?5:(i+(e.key==='ArrowRight'?1:5))%6;show(j);$('tab'+j).focus()}}});$('panels').addEventListener('input',e=>{if(e.target.matches('input,select')){if($('demoNote').classList.contains('on'))$('demoNote').firstChild.textContent='Демонстрационные данные могут содержать условные допущения. Вы изменили часть значений; для анализа своей компании сбросьте пример и заполните поля своими данными. ';calc()}});
+$('copy').onclick=async()=>{if(!last)return;const q=last;const s=['Экспресс-анализ ОСВ. Предварительное заключение','Все суммы — млн руб.','Прибыль до проверки: '+fmt(q.pbt),'Уточненная прибыль: '+fmt(q.corrected),'Нормализованная прибыль: '+fmt(q.normalized),'Изменение оборотного капитала: '+sign(q.dw),'Потребность в финансировании операции: '+fmt(q.peak),'Предварительный денежный лимит: '+fmt(q.limit),'','Выводы:',...q.findings.map(a=>a.join('. ')),'','Что обсудить:',...q.actions,'','Не завершены: '+(q.missing.join(', ')||'нет'),'Месячный прогноз не заменяет проверку по дням.'].join('\n');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(s);else{const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();if(!document.execCommand('copy'))throw Error('copy');a.remove()}$('status').textContent='Заключение скопировано'}catch(e){$('status').textContent='Копирование недоступно. Используйте печать / PDF.'}};$('print').onclick=()=>window.print();load(defaults,false);
+</script></body></html>
