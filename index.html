@@ -238,7 +238,7 @@ fields([['gap0','Деньги, уже отвлеченные в операцию
 fields([['cash','Остаток денег на начало года'],['reserve','Необходимый запас ликвидности']])+monthTable('pay','payoutval')+`<div class="section"><h3>А если деньги поступят позже?</h3><div class="fields"><div class="field"><label for="delayMonth">Месяц задержки</label><select id="delayMonth">${monthNames.map((m,i)=>`<option value="${i}">${m}</option>`).join('')}</select></div>${field('delay','Сумма задержки на один месяц','0')}</div><p class="note sub">Переносим указанную сумму на следующий месяц. При задержке в марте — за пределы квартала.</p></div>`+section('res4')];
 $('tabs').innerHTML=names.map((n,i)=>`<button class="tab" type="button" role="tab" id="tab${i}" aria-controls="panel${i}" aria-selected="false"><span class="num">0${i+1}</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[i]}</svg><span class="name">${n}</span><span class="acc">${accounts[i]}</span><span class="check" id="check${i}"></span></button>`).join('');
 $('tabs').insertAdjacentHTML('beforeend',`<button class="tab" type="button" role="tab" id="tab5" aria-controls="summary" aria-selected="false"><span class="num">06</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span class="name">Итоги</span><span class="acc">Заключение</span><span class="check" id="check5"></span></button>`);
-$('panels').innerHTML=names.map((n,i)=>`<section class="panel" id="panel${i}" role="tabpanel" aria-labelledby="tab${i}"><div class="meta"><span>Шаг 0${i+1}. ${accounts[i]}</span><span>млн руб.</span></div><h2>${titles[i]}</h2><p class="intro">${intros[i]}</p>${content[i]}</section>`).join('');
+$('panels').innerHTML=names.map((n,i)=>`<section class="panel" id="panel${i}" role="tabpanel" aria-labelledby="tab${i}"><div class="meta"><span>Шаг 0${i+1} / ${accounts[i]}</span><span>млн руб.</span></div><h2>${titles[i]}</h2><p class="intro">${intros[i]}</p>${content[i]}</section>`).join('');
 function number(id){const el=$(id);if(!el)return null;const t=el.value.trim().replace(/\s/g,'').replace(',','.');if(!t||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(t))return null;const x=Number(t);return Number.isFinite(x)&&(el.hasAttribute('data-signed')||x>=0)?x:null}
 const has=(...a)=>a.every(k=>number(k)!==null);const n=number;const fmt=x=>x===null||x===undefined||!Number.isFinite(x)?'—':(Math.abs(x)<1e-9?0:x).toLocaleString('ru-RU',{maximumFractionDigits:2});const sign=x=>x===null||x===undefined?'—':(x>1e-9?'+':'')+fmt(x);const pct=x=>x===null?'—':fmt(x)+'%';const money=(x,s=false)=>s?sign(x):fmt(x);
 const metric=(label,v,cls='',unit='млн руб.')=>`<div class="metric"><div class="label">${label}</div><div class="value ${cls}">${v}${v==='—'||!unit?'':` <small>${unit}</small>`}</div></div>`;const metrics=(...m)=>`<div class="metrics">${m.join('')}</div>`;const line=(label,v,cls='')=>`<div class="rline"><span>${label}</span><strong class="${cls}">${v}</strong></div>`;const call=(t,s,w=false)=>`<div class="callout ${w?'warn':''}"><b>${t}</b>${s}</div>`;const color=(x,positiveBad=false)=>x===null||Math.abs(x)<1e-9?'':((x>0)===positiveBad?'bad':'good');
@@ -280,5 +280,23 @@ function show(i){step=i;names.forEach((_,k)=>{const on=k===step;$('tab'+k).setAt
 function load(data,isDemo){document.querySelectorAll('[data-num]').forEach(e=>e.value=data[e.id]??'');$('delayMonth').value='0';$('demoNote').textContent=demoOriginal;$('demoNote').classList.toggle('on',isDemo);$('status').textContent='';show(0);calc()}
 const demo={...defaults,rev0:'500',rev1:'550',cost0:'425',cost1:'490',miss:'6',pbt:'42',salesAdj:'15',otherInc:'25',onceInc:'0',onceExp:'0',stock0:'90',stock1:'130',ar0:'80',ar1:'120',ap0:'70',ap1:'105',dealin0:'0',dealout0:'20',dealin1:'0',dealout1:'0',dealin2:'7',dealout2:'0',cash:'20',reserve:'5',payin0:'100',payout0:'110',payin1:'100',payout1:'100',payin2:'120',payout2:'100',delay:'8'};
 $('demo').onclick=()=>load(demo,true);$('reset').onclick=()=>load(defaults,false);$('prev').onclick=()=>show(step-1);$('next').onclick=()=>{if(step<5)show(step+1)};[...names,'Итоги'].forEach((_,i)=>{$('tab'+i).onclick=()=>show(i);$('tab'+i).onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?5:(i+(e.key==='ArrowRight'?1:5))%6;show(j);$('tab'+j).focus()}}});$('panels').addEventListener('input',e=>{if(e.target.matches('input,select')){if($('demoNote').classList.contains('on'))$('demoNote').firstChild.textContent='Демонстрационные данные могут содержать условные допущения. Вы изменили часть значений; для анализа своей компании сбросьте пример и заполните поля своими данными. ';calc()}});
+// Clear an existing zero on focus; restore it if no value was entered.
+$('panels').addEventListener('focusin', e => {
+  const el = e.target;
+  if (el.matches('input[data-num]') && el.value.trim() === '0') {
+    el.dataset.restoreZero = '1';
+    el.value = '';
+  }
+});
+$('panels').addEventListener('focusout', e => {
+  const el = e.target;
+  if (el.matches('input[data-num]') && el.dataset.restoreZero === '1') {
+    if (el.value.trim() === '') {
+      el.value = '0';
+      calc();
+    }
+    delete el.dataset.restoreZero;
+  }
+});
 $('copy').onclick=async()=>{if(!last)return;const q=last;const s=['Экспресс-анализ ОСВ. Предварительное заключение','Все суммы — млн руб.','Прибыль до проверки: '+fmt(q.pbt),'Уточненная прибыль: '+fmt(q.corrected),'Нормализованная прибыль: '+fmt(q.normalized),'Изменение оборотного капитала: '+sign(q.dw),'Потребность в финансировании операции: '+fmt(q.peak),'Предварительный денежный лимит: '+fmt(q.limit),'','Выводы:',...q.findings.map(a=>a.join('. ')),'','Что обсудить:',...q.actions,'','Не завершены: '+(q.missing.join(', ')||'нет'),'Месячный прогноз не заменяет проверку по дням.'].join('\n');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(s);else{const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();if(!document.execCommand('copy'))throw Error('copy');a.remove()}$('status').textContent='Заключение скопировано'}catch(e){$('status').textContent='Копирование недоступно. Используйте печать / PDF.'}};$('print').onclick=()=>window.print();load(defaults,false);
 </script></body></html>
